@@ -13,7 +13,7 @@ A collection of hands-on Cisco Packet Tracer labs completed as part of CCNA 200-
 
 ## Why This Repo
 
-Each lab was built and configured in Cisco Packet Tracer during CCNA 200-301 study, then documented here with topology diagrams, configuration steps, and verification command output to demonstrate practical understanding beyond theory.
+Each course lab was configured, verified, and documented in Cisco Packet Tracer as part of my CCNA 200-301 study. The lab topologies came from the course; the configuration, verification, and write-up are my own. Each lab includes the topology, the configuration, and the verification command output.
 
 ## Tools Used
 
