@@ -6,9 +6,9 @@ Create VLANs on a Cisco switch and assign access ports to them, demonstrating lo
 
 ## Topology
 
-*(screenshot: topology.png)*
+![VLAN lab topology](./screenshots/topology.png)
 
-A single switch (Switch0) connects five PCs split across two departments, plus an uplink to Router0 (which connects out to a WAN cloud):
+A single switch (Switch0) connects five PCs split across two departments, plus two links to Router0 (which connects out to a WAN cloud):
 
 - **Engineering (VLAN 10)**: ENG PC1, ENG PC2, ENG PC3
 - **Sales (VLAN 20)**: SALES PC1, SALES PC2
@@ -16,8 +16,8 @@ A single switch (Switch0) connects five PCs split across two departments, plus a
 ## Key Concepts Demonstrated
 
 - VLANs as broadcast domain segmentation at Layer 2
-- Access ports vs. trunk ports
-- Devices on different VLANs cannot communicate without a Layer 3 device (router-on-a-stick or L3 switch)
+- Access port configuration (no trunk is used in this lab)
+- Devices on different VLANs need a Layer 3 device (a router or a Layer 3 switch) to communicate
 
 ## Actual Configuration (from `show running-config`)
 
@@ -64,8 +64,8 @@ VLAN Name                             Status    Ports
 20   sales                            active    Fa0/2, Fa0/6, Fa0/7
 ```
 
-*(screenshot: vlan-brief-output.png)*
+![show vlan brief output on Switch0](./screenshots/vlan-brief-output.png)
 
 ## What This Demonstrates
 
-This lab shows how a single physical switch can be logically divided into isolated broadcast domains — every unused port defaults to VLAN 1, while Engineering and Sales devices are explicitly segmented into VLAN 10 and VLAN 20. Hosts on VLAN 10 and VLAN 20 cannot communicate directly since no trunk link or Layer 3 routing between the VLANs was configured in this lab — confirming that VLAN segmentation alone isolates traffic at Layer 2.
+This lab shows how one physical switch can be divided into separate broadcast domains. Unused ports stay in the default VLAN 1, while the Engineering and Sales devices are placed in VLAN 10 and VLAN 20. Traffic between VLAN 10 and VLAN 20 has to go through a Layer 3 device such as Router0.
