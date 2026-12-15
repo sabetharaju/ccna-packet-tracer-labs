@@ -6,7 +6,7 @@ Trace a single packet's full journey from source host to destination host across
 
 ## Topology
 
-*(screenshot: topology.png)*
+![Life of a Packet topology](./screenshots/topology.png)
 
 | Device | IP Address | Subnet Mask | Default Gateway |
 |---|---|---|---|
@@ -35,7 +35,7 @@ L    22.22.22.1/32 is directly connected, GigabitEthernet0/1
 ## Key Concepts Demonstrated
 
 - Encapsulation as data moves down the OSI stack on the sending host (Layer 7 → Layer 1)
-- ARP resolution for next-hop MAC address, and the real delay it introduces on a packet's first attempt to reach a new destination
+- ARP resolution for the next-hop MAC address, and why the first ping to a new destination can time out
 - Layer 2 switching decisions (MAC address table) vs. Layer 3 routing decisions (routing table)
 - De-encapsulation as the packet moves up the stack on the receiving host
 
@@ -43,7 +43,7 @@ L    22.22.22.1/32 is directly connected, GigabitEthernet0/1
 
 1. Host B (11.11.11.20) needs to reach Host C (22.22.22.30) — a different subnet
 2. Host B compares the destination IP against its own subnet mask, determines Host C is not local, and sends the packet to its default gateway (11.11.11.1)
-3. Host B ARPs for the gateway's MAC address (if not cached), encapsulates the packet with its own MAC as source and the gateway's MAC as destination, and sends it
+3. Host B ARPs for the gateway's MAC address (if not cached), encapsulates the packet with its own MAC as source and the gateway's MAC as destination, and sends it. SwitchX forwards the frame to Router0 based on its MAC address table
 4. Router0 receives the frame on Gi0/0, strips the Layer 2 header, reads the destination IP (22.22.22.30), and finds a directly connected route out Gi0/1
 5. Router0 ARPs for Host C's MAC address (if not cached), re-encapsulates the packet with a new Layer 2 header, and forwards it out Gi0/1
 6. SwitchY forwards the frame to Host C based on its MAC address table
@@ -79,12 +79,14 @@ Ping statistics for 22.22.22.1:
     Packets: Sent = 4, Received = 4, Lost = 0 (0% loss),
 ```
 
-*(screenshot: ping-arp-resolution.png)*
+![Ping from Host B: first request times out, then replies](./screenshots/ping-arp-resolution.png)
 
 ### Key Insight: Why the First Packet Timed Out
 
-Both routing (`show ip route`) and interfaces (`show ip interface brief`) were confirmed correctly configured — there was no misconfiguration. The first ICMP echo request to a newly-contacted destination (22.22.22.30) timed out because **ARP resolution for the destination's MAC address had to complete before the packet could be delivered**, and that resolution took slightly longer than the first ping's timeout window. Once the ARP cache was populated, every subsequent packet — to that same destination, and even to a different destination on the same subnet (22.22.22.1) — succeeded with 0% loss. This is a very common real-world pattern: **"first ping fails, retries succeed"** isn't a fault, it's ARP doing its job before the data plane is ready for a brand-new destination.
+Routing (`show ip route`) and interfaces (`show ip interface brief`) were both configured correctly. In this lab, the first ping to Host C (22.22.22.30) was lost while Router0 resolved Host C's MAC address through ARP. After the ARP entry was learned, the next three pings succeeded.
+
+The separate ping to 22.22.22.1 had no loss because 22.22.22.1 is Router0's own Gi0/1 interface. No new ARP lookup on the 22.22.22.0 network was needed to reach it.
 
 ## What This Demonstrates
 
-This lab builds intuition for how MAC addresses change at every hop while source/destination IP addresses stay the same end-to-end, and — more importantly — shows concretely why ARP resolution timing is a routine part of a packet's real "life," not an error condition. This is exactly the kind of detail that separates surface-level CCNA knowledge from genuinely understanding what's happening on the wire.
+This lab shows how the MAC addresses change at every hop while the source and destination IP addresses stay the same end to end. It also shows that a first-ping timeout to a new destination can be normal ARP behavior, not a configuration error.
